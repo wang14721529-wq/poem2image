@@ -1,5 +1,6 @@
 """Poem2Image (诗境 · AI 画意) -- Turn Chinese classical poems into images via ComfyUI."""
 
+from .app import create_app
 from .comfy import ComfyClient, ComfyProcessManager
 from .config import AppConfig, DEFAULT_STEPS
 from .history import BatchStore, FeedbackStore, GalleryStore, LogBuffer, dedup_adjacent
@@ -46,6 +47,7 @@ __version__ = "1.0.0"
 
 __all__ = [
     "__version__",
+    "create_app",
     "AppConfig",
     "DEFAULT_STEPS",
     "ComfyClient",

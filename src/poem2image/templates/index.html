@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ctext y='14' font-size='14'%3E%F0%9F%8E%A8%3C/text%3E%3C/svg%3E" />
+  <title>诗境 · AI 画意</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <span class="seal">诗</span>
+        <div>
+          <h1>诗境 · AI 画意</h1>
+          <p>中国古典诗词 · 意象解析 · ComfyUI 国风生图工作台</p>
+        </div>
+      </div>
+      <div class="status-pills">
+        <span class="pill" id="pillComfy">ComfyUI：检测中…</span>
+        <span class="pill" id="pillLlm">LLM：检测中…</span>
+        <span class="pill" id="pillMem">RAM：--</span>
+      </div>
+    </header>
+
+    <div class="banner" id="globalBanner" hidden></div>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-view="poem">诗词画意</button>
+      <button class="tab" data-view="pure">纯生图 / 批量</button>
+      <button class="tab" data-view="img2img">图生图</button>
+      <button class="tab" data-view="inpaint">局部重绘</button>
+      <button class="tab" data-view="enhance">高清修复</button>
+      <button class="tab" data-view="gallery">作品画廊</button>
+      <button class="tab" data-view="tasks">任务与日志</button>
+      <button class="tab" data-view="settings">设置</button>
+    </nav>
+
+    <!-- ============ 视图：诗词画意 ============ -->
+    <section class="view active" id="view-poem">
+      <div class="grid">
+        <div class="card">
+          <div class="section-head">
+            <h2>输入古诗词</h2>
+            <span class="muted"><span id="poemCount">0</span> 字 · 基调：<b id="poemMood">古朴典雅</b></span>
+          </div>
+          <div class="quick-poems" id="quickPoems"></div>
+          <textarea id="poemInput" rows="4" placeholder="输入一首古诗，例如：枯藤老树昏鸦，小桥流水人家。古道西风瘦马，夕阳西下，断肠人在天涯。"></textarea>
+
+          <div class="imagery-box" id="imageryBox" hidden>
+            <div class="sub-label">识别意象与权重（滑动调节强调/弱化）</div>
+            <div class="imagery-list" id="imageryList"></div>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn-sec" id="btnStoryboard">自动分镜</button>
+            <button class="btn-sec" id="btnPlan">三方案</button>
+            <button class="btn-sec" id="btnExpand">扩写英文</button>
+            <button class="btn-sec" id="btnAutoNeg">自动负向词</button>
+            <button class="btn-sec" id="btnOptimize">优化提示词</button>
+          </div>
+
+          <div class="sub-panel" id="storyboardBox" hidden>
+            <div class="sub-label">自动分镜（点击任意分镜填入下方画面描述）</div>
+            <div class="sb-grid" id="sbGrid"></div>
+          </div>
+
+          <div class="sub-panel" id="planBox" hidden>
+            <div class="sub-label">多视角画面方案</div>
+            <div class="sb-grid" id="planGrid"></div>
+          </div>
+
+          <div class="field-group">
+            <label for="poemPromptCn">中文画面描述（可选，填则优先翻译后生图）</label>
+            <textarea id="poemPromptCn" rows="2" placeholder="点上方分镜或三方案自动填入，也可留空直接由原诗生成"></textarea>
+          </div>
+
+          <div class="field-group">
+            <label for="poemPromptOverride">英文提示词覆盖（可选）</label>
+            <textarea id="poemPromptOverride" rows="2" placeholder="点「扩写英文」或「优化提示词」生成，或手动输入英文"></textarea>
+          </div>
+
+          <div class="field-group">
+            <label for="poemNegative">负向提示词（留空使用内置国风负向词）</label>
+            <textarea id="poemNegative" rows="2" placeholder="默认排除现代建筑、文字水印、3D塑料感、畸变等"></textarea>
+          </div>
+
+          <div class="form-grid">
+            <label>底模 (Checkpoint)
+              <select id="poemModel"></select>
+            </label>
+            <label>国风子风格
+              <select id="poemStyleSub">
+                <option value="">默认水墨</option>
+                <option value="水墨写意">水墨写意</option>
+                <option value="宋画工笔">宋画工笔</option>
+                <option value="敦煌壁画">敦煌壁画</option>
+              </select>
+            </label>
+            <label>分辨率
+              <select id="poemRes"></select>
+            </label>
+            <label>采样步数
+              <input type="number" id="poemSteps" min="5" max="80" value="{{ default_steps }}" />
+            </label>
+            <label>LoRA（仅 SDXL）
+              <select id="poemLora"><option value="">不使用 LoRA</option></select>
+            </label>
+            <label>随机种子（留空随机）
+              <input type="number" id="poemSeed" placeholder="随机" />
+            </label>
+          </div>
+
+          <div class="actions-bar">
+            <label class="chk"><input type="checkbox" id="poemDraft" /> 草稿模式（4 张小图快筛）</label>
+            <div class="spacer"></div>
+            <button class="btn-danger" id="btnStopGen">停止生成</button>
+            <button class="btn-primary" id="btnGenerate">开始作画</button>
+          </div>
+        </div>
+
+        <div class="card output-card">
+          <div class="section-head">
+            <h2>画作预览</h2>
+            <span class="muted" id="genMeta">尚未生成</span>
+          </div>
+
+          <div class="progress-wrap" id="progressWrap" hidden>
+            <div class="progress-top">
+              <span id="progressStage">准备中…</span>
+              <span id="progressPct">0%</span>
+            </div>
+            <div class="progress-bar"><i id="progressBar" style="width:0%"></i></div>
+          </div>
+
+          <div class="preview-stage" id="previewStage">
+            <div class="placeholder">输入古典诗词并点击「开始作画」</div>
+          </div>
+
+          <div class="prompt-out" id="promptOut" hidden>
+            <div class="sub-label">实际生效英文提示词</div>
+            <pre id="promptOutText"></pre>
+            <div class="btn-row">
+              <button class="btn-sec" id="btnFeedbackGood">满意</button>
+              <button class="btn-sec" id="btnFeedbackBad">需改进</button>
+              <button class="btn-sec" id="btnUpscaleLast">高清修复 ×2</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 视图：纯生图 / 批量 ============ -->
+    <section class="view" id="view-pure" hidden>
+      <div class="card">
+        <h2>纯生图 / 批量队列</h2>
+        <p class="muted">直接输入英文提示词送入 ComfyUI；开启批量模式可按行提交多个提示词，由全局 FIFO 队列依次出图。</p>
+        <div class="field-group">
+          <label for="purePrompt">提示词（批量模式下每行一条）</label>
+          <textarea id="purePrompt" rows="4" placeholder="Chinese ink wash landscape, misty pine mountains, lone boat on tranquil river, rice paper texture"></textarea>
+        </div>
+        <div class="field-group">
+          <label for="pureNegative">负向提示词</label>
+          <input type="text" id="pureNegative" placeholder="low quality, blurry, watermark, text, deformed" />
+        </div>
+        <div class="form-grid">
+          <label>底模
+            <select id="pureModel"></select>
+          </label>
+          <label>分辨率
+            <select id="pureRes"></select>
+          </label>
+          <label>步数
+            <input type="number" id="pureSteps" min="5" max="80" value="{{ default_steps }}" />
+          </label>
+          <label>LoRA
+            <select id="pureLora"><option value="">不使用 LoRA</option></select>
+          </label>
+          <label>LoRA 权重
+            <input type="number" id="pureLoraStrength" step="0.05" min="0" max="2" value="0.8" />
+          </label>
+          <label>批次标题（批量用）
+            <input type="text" id="pureBatchTitle" placeholder="可选" />
+          </label>
+        </div>
+        <div class="actions-bar">
+          <button class="btn-sec" id="btnPureBatch">提交批量队列</button>
+          <div class="spacer"></div>
+          <button class="btn-primary" id="btnPureGen">单张生成</button>
+        </div>
+        <div class="muted" id="pureStatus" style="margin-top:10px"></div>
+        <div class="preview-stage" id="purePreview" style="margin-top:12px">
+          <div class="placeholder">生成结果将显示在此处</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 视图：图生图 ============ -->
+    <section class="view" id="view-img2img" hidden>
+      <div class="card">
+        <h2>图生图 (Img2Img)</h2>
+        <div class="form-grid">
+          <label>上传底图
+            <input type="file" id="i2iFile" accept="image/*" />
+          </label>
+          <label>底模
+            <select id="i2iModel"></select>
+          </label>
+          <label>重绘幅度 (Denoise: <span id="i2iDenoiseVal">0.70</span>)
+            <input type="range" id="i2iDenoise" min="0.1" max="1.0" step="0.05" value="0.7" />
+          </label>
+          <label>步数
+            <input type="number" id="i2iSteps" min="5" max="80" value="{{ default_steps }}" />
+          </label>
+        </div>
+        <div class="field-group">
+          <label for="i2iPrompt">英文提示词</label>
+          <textarea id="i2iPrompt" rows="3" placeholder="Song dynasty Chinese ink wash painting, misty river, poetic lighting"></textarea>
+        </div>
+        <div class="actions-bar">
+          <div class="spacer"></div>
+          <button class="btn-primary" id="btnI2iGen">开始图生图</button>
+        </div>
+        <div class="muted" id="i2iStatus" style="margin-top:10px"></div>
+        <div class="preview-stage" id="i2iPreview" style="margin-top:12px">
+          <div class="placeholder">上传底图并提交后显示结果</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 视图：局部重绘 ============ -->
+    <section class="view" id="view-inpaint" hidden>
+      <div class="card">
+        <h2>局部重绘 (Inpaint)</h2>
+        <p class="muted">上传底图后在画布上用画笔涂抹需要重绘的区域（白色遮罩）。</p>
+        <div class="form-grid">
+          <label>上传底图
+            <input type="file" id="ipFile" accept="image/*" />
+          </label>
+          <label>底模
+            <select id="ipModel"></select>
+          </label>
+          <label>画笔大小
+            <input type="range" id="ipBrush" min="8" max="96" value="32" />
+          </label>
+          <label>步数
+            <input type="number" id="ipSteps" min="5" max="80" value="{{ default_steps }}" />
+          </label>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="ipCanvas" width="512" height="512"></canvas>
+        </div>
+        <div class="field-group">
+          <label for="ipPrompt">重绘提示词（中文诗句或英文）</label>
+          <input type="text" id="ipPrompt" placeholder="a few dusk crows perched on a withered branch" />
+        </div>
+        <div class="actions-bar">
+          <button class="btn-sec" id="btnIpClear">清空遮罩</button>
+          <div class="spacer"></div>
+          <button class="btn-primary" id="btnIpRun">执行局部重绘</button>
+        </div>
+        <div class="muted" id="ipStatus" style="margin-top:10px"></div>
+        <div class="preview-stage" id="ipPreview" style="margin-top:12px">
+          <div class="placeholder">重绘结果将显示在此处</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 视图：图片高清化 ============ -->
+    <section class="view" id="view-enhance" hidden>
+      <div class="card">
+        <h2>AI 图片高清化 (RealESRGAN)</h2>
+        <div class="form-grid">
+          <label>上传图片
+            <input type="file" id="enhFile" accept="image/*" />
+          </label>
+          <label>超分模型
+            <select id="enhModel"></select>
+          </label>
+          <label>放大倍率
+            <select id="enhScale">
+              <option value="1">1×（仅去模糊提清晰）</option>
+              <option value="2" selected>2× 高清放大</option>
+              <option value="4">4× 超清放大</option>
+            </select>
+          </label>
+        </div>
+        <div class="actions-bar">
+          <div class="spacer"></div>
+          <button class="btn-primary" id="btnEnhRun">开始高清化</button>
+        </div>
+        <div class="muted" id="enhStatus" style="margin-top:10px"></div>
+        <div class="preview-stage" id="enhPreview" style="margin-top:12px">
+          <div class="placeholder">高清化结果将显示在此处</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 视图：作品画廊 ============ -->
+    <section class="view" id="view-gallery" hidden>
+      <div class="card">
+        <div class="section-head">
+          <h2>作品画廊</h2>
+          <div class="btn-row">
+            <button class="btn-sec" id="btnRefreshGallery">刷新</button>
+            <button class="btn-danger" id="btnClearGallery">清空画廊记录</button>
+          </div>
+        </div>
+        <div class="gallery-grid" id="galleryGrid"></div>
+      </div>
+    </section>
+
+    <!-- ============ 视图：任务与日志 ============ -->
+    <section class="view" id="view-tasks" hidden>
+      <div class="card">
+        <div class="section-head">
+          <h2>任务队列与批次进度</h2>
+          <div class="btn-row">
+            <button class="btn-sec" id="btnRefreshTasks">刷新</button>
+            <button class="btn-sec" id="btnClearRecentTasks">清理已完成</button>
+          </div>
+        </div>
+        <div id="tasksBox" class="list-box"></div>
+        <h3 style="margin-top:18px">运行日志</h3>
+        <div class="btn-row" style="margin-bottom:8px">
+          <button class="btn-sec" id="btnRefreshLogs">刷新日志</button>
+          <button class="btn-sec" id="btnClearLogs">清空日志</button>
+        </div>
+        <pre class="log-box" id="logBox">等待加载…</pre>
+      </div>
+    </section>
+
+    <!-- ============ 视图：设置 ============ -->
+    <section class="view" id="view-settings" hidden>
+      <div class="card">
+        <h2>设置与引擎状态</h2>
+        <div class="settings-list" id="settingsList"></div>
+        <div class="btn-row" style="margin-top:14px">
+          <button class="btn-sec" id="btnToggleLowmem">切换低内存模式</button>
+          <button class="btn-sec" id="btnStartComfy">启动本地 ComfyUI</button>
+          <button class="btn-sec" id="btnStopComfy">停止本地 ComfyUI</button>
+          <button class="btn-sec" id="btnUnloadLlm">卸载本地 LLM</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

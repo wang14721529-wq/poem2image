@@ -1,0 +1,61 @@
+"""Poem2Image (诗境 · AI 画意) -- Turn Chinese classical poems into images via ComfyUI."""
+
+from .config import AppConfig, DEFAULT_STEPS
+from .llm import LLMClient
+from .prompts import (
+    DEFAULT_NEGATIVE,
+    GUOFENG_SUBSTYLES,
+    IMAGERY_DICT,
+    IMAGERY_RICH,
+    IMAGERY_SCENE,
+    SAMPLE_POEMS,
+    apply_weights,
+    auto_negative_prompt,
+    clean_english,
+    cn_to_en,
+    detect_imagery_cn,
+    ensure_imagery,
+    expand_prompt,
+    fallback_prompt,
+    optimize_prompt,
+    pick_mood,
+    plan_prompts,
+    refine_prompt,
+    rule_storyboard,
+    storyboard,
+    style_of,
+    style_sub_words,
+    style_suffix,
+)
+
+__version__ = "1.0.0"
+
+__all__ = [
+    "__version__",
+    "AppConfig",
+    "DEFAULT_STEPS",
+    "LLMClient",
+    "DEFAULT_NEGATIVE",
+    "GUOFENG_SUBSTYLES",
+    "IMAGERY_DICT",
+    "IMAGERY_RICH",
+    "IMAGERY_SCENE",
+    "SAMPLE_POEMS",
+    "apply_weights",
+    "auto_negative_prompt",
+    "clean_english",
+    "cn_to_en",
+    "detect_imagery_cn",
+    "ensure_imagery",
+    "expand_prompt",
+    "fallback_prompt",
+    "optimize_prompt",
+    "pick_mood",
+    "plan_prompts",
+    "refine_prompt",
+    "rule_storyboard",
+    "storyboard",
+    "style_of",
+    "style_sub_words",
+    "style_suffix",
+]

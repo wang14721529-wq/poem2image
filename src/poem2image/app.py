@@ -8,6 +8,7 @@ import json
 import os
 import random
 import re
+import sys
 import time
 import uuid
 from pathlib import Path
@@ -113,10 +114,9 @@ def _system_memory_info() -> Dict[str, Any]:
     except Exception:
         pass
     try:
-        import torch  # type: ignore
-
-        if torch.cuda.is_available():
-            vram_mb = int(torch.cuda.memory_allocated() // (1024 * 1024))
+        torch_mod = sys.modules.get("torch")
+        if torch_mod is not None and torch_mod.cuda.is_available():
+            vram_mb = int(torch_mod.cuda.memory_allocated() // (1024 * 1024))
     except Exception:
         pass
     return {"mem_available_mb": mem_avail_mb, "mem_percent": mem_pct, "vram_mb": vram_mb}
@@ -177,11 +177,12 @@ def create_app(
     def api_status() -> Any:
         mem = _system_memory_info()
         llm_st = llm.status_dict()
+        comfy_ok = comfy.is_available(timeout=0.8)
         default_lora_ok = bool(cfg.default_lora_path and cfg.default_lora_path.is_file())
         return jsonify(
             {
-                "comfy": comfy.is_available(),
-                "comfy_state": "running" if comfy.is_available() else comfy_proc.state,
+                "comfy": comfy_ok,
+                "comfy_state": "running" if comfy_ok else comfy_proc.state,
                 "llm": llm_st["available"],
                 "llm_loading": llm_st["loading"],
                 "llm_info": llm_st,

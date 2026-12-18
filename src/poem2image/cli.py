@@ -64,7 +64,7 @@ def _cmd_serve(args: argparse.Namespace) -> int:
 
         waitress_serve(app, host=cfg.host, port=cfg.port, threads=4, channel_timeout=120)
     except ImportError:
-        app.run(host=cfg.host, port=cfg.port, threaded=True)
+        app.run(host=cfg.host, port=cfg.port, threaded=True, use_reloader=False)
     return 0
 
 

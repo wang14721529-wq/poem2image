@@ -1,6 +1,8 @@
 """Poem2Image (诗境 · AI 画意) -- Turn Chinese classical poems into images via ComfyUI."""
 
+from .comfy import ComfyClient, ComfyProcessManager
 from .config import AppConfig, DEFAULT_STEPS
+from .history import BatchStore, FeedbackStore, GalleryStore, LogBuffer, dedup_adjacent
 from .llm import LLMClient
 from .prompts import (
     DEFAULT_NEGATIVE,
@@ -27,6 +29,18 @@ from .prompts import (
     style_sub_words,
     style_suffix,
 )
+from .tasks import STAGES, TaskManager
+from .workflows import (
+    RES_PRESETS,
+    build_enhance_workflow,
+    build_img2img_workflow,
+    build_inpaint_workflow,
+    build_txt2img_workflow,
+    build_upscale_workflow,
+    est_seconds,
+    is_sdxl_model,
+    parse_resolution,
+)
 
 __version__ = "1.0.0"
 
@@ -34,7 +48,25 @@ __all__ = [
     "__version__",
     "AppConfig",
     "DEFAULT_STEPS",
+    "ComfyClient",
+    "ComfyProcessManager",
     "LLMClient",
+    "GalleryStore",
+    "BatchStore",
+    "FeedbackStore",
+    "LogBuffer",
+    "dedup_adjacent",
+    "TaskManager",
+    "STAGES",
+    "RES_PRESETS",
+    "build_txt2img_workflow",
+    "build_img2img_workflow",
+    "build_inpaint_workflow",
+    "build_upscale_workflow",
+    "build_enhance_workflow",
+    "est_seconds",
+    "is_sdxl_model",
+    "parse_resolution",
     "DEFAULT_NEGATIVE",
     "GUOFENG_SUBSTYLES",
     "IMAGERY_DICT",

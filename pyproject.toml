@@ -9,6 +9,7 @@ description = "Turn Chinese classical poems into ink-wash paintings via a local 
 readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "MIT" }
+authors = [{ name = "wang14721529-wq" }]
 keywords = ["comfyui", "stable-diffusion", "sdxl", "chinese-poetry", "ink-wash", "flask", "ai-art"]
 classifiers = [
   "License :: OSI Approved :: MIT License",
@@ -33,6 +34,11 @@ dev = ["pytest>=7"]
 
 [project.scripts]
 poem2image = "poem2image.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/wang14721529-wq/poem2image"
+Repository = "https://github.com/wang14721529-wq/poem2image"
+Issues = "https://github.com/wang14721529-wq/poem2image/issues"
 
 [tool.setuptools.packages.find]
 where = ["src"]

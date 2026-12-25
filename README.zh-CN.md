@@ -127,6 +127,13 @@ pytest -q
 
 测试套件内置本地 Mock ComfyUI 与 Mock OpenAI 兼容 LLM HTTP 服务，全程 CPU 即可 100% 运行通过。
 
+## 路线图（Roadmap）
+
+对应追踪于 [GitHub Issues](https://github.com/wang14721529-wq/poem2image/issues)：
+
+- [#1](https://github.com/wang14721529-wq/poem2image/issues/1) — 补充精选古诗词成图示例与可下载的 ComfyUI 工作流 JSON 预设
+- [#2](https://github.com/wang14721529-wq/poem2image/issues/2) — 支持将分镜多图批量导出为压缩包或竖向长卷拼接图
+
 ## 许可证
 
 MIT

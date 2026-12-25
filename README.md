@@ -127,6 +127,13 @@ pytest -q
 
 All tests run on CPU without a GPU or live ComfyUI installation by spinning up in-process localhost mock ComfyUI and OpenAI-compatible LLM HTTP servers.
 
+## Roadmap
+
+Tracked in [GitHub Issues](https://github.com/wang14721529-wq/poem2image/issues):
+
+- [#1](https://github.com/wang14721529-wq/poem2image/issues/1) — Curated public-domain poem gallery examples and downloadable ComfyUI workflow JSON presets
+- [#2](https://github.com/wang14721529-wq/poem2image/issues/2) — Multi-frame storyboard batch export as ZIP or vertical scroll sheet
+
 ## License
 
 MIT
